@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarot Card of the Day Calendar | Star & Card Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --midnight: #1a1a2e; --deep-purple: #2d2044; --cosmic-purple: #4a3b5f;
+            --moon-glow: #e8dff5; --gold: #d4af37; --soft-gold: #f4e4c1; --star-white: #fef9f3;
+        }
+        body { font-family: 'Montserrat', sans-serif; background: linear-gradient(180deg, var(--midnight) 0%, var(--deep-purple) 100%); color: var(--moon-glow); min-height: 100vh; }
+        header { background: rgba(26, 26, 46, 0.8); backdrop-filter: blur(10px); padding: 1.5rem 2rem; border-bottom: 1px solid rgba(212, 175, 55, 0.2); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--gold); text-decoration: none; }
+        .btn { padding: 0.6rem 1.2rem; border: 1px solid var(--gold); background: transparent; color: var(--gold); text-decoration: none; border-radius: 25px; font-size: 0.85rem; font-weight: 500; transition: all 0.3s ease; cursor: pointer; }
+        .btn:hover { background: var(--gold); color: var(--midnight); }
+        .btn-primary { background: var(--gold); color: var(--midnight); }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .calendar-header { text-align: center; margin-bottom: 3rem; }
+        .calendar-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 3rem; margin-bottom: 1rem; color: var(--soft-gold); }
+        .calendar-header p { font-size: 1.1rem; opacity: 0.9; max-width: 700px; margin: 0 auto; line-height: 1.6; }
+        .tarot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; }
+        .tarot-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 16px; padding: 2rem; transition: all 0.3s ease; }
+        .tarot-card:hover { transform: translateY(-5px); border-color: var(--gold); box-shadow: 0 10px 30px rgba(42, 27, 68, 0.3); }
+        .card-image { 
+            width: 100%; 
+            max-width: 250px; 
+            height: auto; 
+            border-radius: 8px; 
+            margin: 0 auto 1.5rem; 
+            display: block; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+        }
+        .tarot-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 0.5rem; color: var(--soft-gold); }
+        .day-label { font-size: 0.9rem; color: var(--gold); margin-bottom: 1rem; font-weight: 500; }
+        .meaning { font-size: 0.9rem; line-height: 1.6; opacity: 0.85; margin-bottom: 1rem; }
+        .guidance { font-size: 0.85rem; padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border-left: 2px solid var(--gold); border-radius: 4px; margin-bottom: 0.75rem; }
+        .prompt { font-style: italic; opacity: 0.9; margin-top: 0.75rem; padding: 0.75rem; background: rgba(212, 175, 55, 0.1); border-radius: 8px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">← Back to Calendar Vault</a>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="alert('Subscribe!')">Subscribe to Calendar</button>
+                <button class="btn" onclick="alert('Download .ics')">Download .ics</button>
+            </div>
+        </div>
+    </header>
+    <div class="container">
+        <div class="calendar-header">
+            <h1>🎴 Tarot Card of the Day Calendar</h1>
+            <p>Learn the entire deck through daily exposure! 78-day cycle with card meanings, reflection questions, and guidance.</p>
+        </div>
+        <div class="tarot-grid" id="tarotCards"></div>
+    </div>
+    <script>
+        // Tarot card data with actual card images
+        const tarotCards = [
+            // Major Arcana (0-21)
+            { day: 1, code: "m00", title: "The Fool", meaning: "New beginnings, spontaneity, taking a leap of faith, infinite potential", guidance: "Embrace the beginner's mind. Be willing to start without knowing the end. Trust the journey.", prompt: "Where is life calling me to take a leap of faith?" },
+            { day: 2, code: "m01", title: "The Magician", meaning: "Manifestation, resourcefulness, inspired action, skill", guidance: "You have everything you need. Channel your will into focused action.", prompt: "What resources am I not fully using? What am I ready to manifest?" },
+            { day: 3, code: "m02", title: "The High Priestess", meaning: "Intuition, inner wisdom, mystery, divine feminine", guidance: "Listen to your inner voice. The answers are within, not outside.", prompt: "What is my intuition telling me that my logic is ignoring?" },
+            { day: 4, code: "m03", title: "The Empress", meaning: "Abundance, nurturing, creativity, fertility, sensual pleasure", guidance: "Nurture yourself and others. Indulge in beauty and comfort. Create.", prompt: "Where in my life needs more tenderness and care?" },
+            { day: 5, code: "m04", title: "The Emperor", meaning: "Authority, structure, leadership, stability, control", guidance: "Take charge of your domain. Set boundaries. Create structure.", prompt: "Where do I need more structure in my life?" },
+            { day: 6, code: "m05", title: "The Hierophant", meaning: "Tradition, spiritual teaching, conformity, institutions", guidance: "Honor tradition while staying true to yourself. Seek guidance from teachers.", prompt: "What traditions serve me? What rules no longer fit?" },
+            { day: 7, code: "m06", title: "The Lovers", meaning: "Love, partnership, choices, alignment, union", guidance: "Choose love. Every choice is a relationship. What you choose, you become.", prompt: "What choice am I avoiding? How can I choose with my values?" },
+            { day: 8, code: "m07", title: "The Chariot", meaning: "Determination, willpower, victory, forward movement", guidance: "Harness your will and move forward with purpose. Stay focused.", prompt: "What opposing forces within me need alignment?" },
+            { day: 9, code: "m08", title: "Strength", meaning: "Inner strength, courage, compassion, gentle power", guidance: "Lead with love, not force. Your gentleness is your power.", prompt: "How can I approach my inner 'beast' with love?" },
+            { day: 10, code: "m09", title: "The Hermit", meaning: "Solitude, inner guidance, wisdom, seeking truth", guidance: "Take time alone. Seek wisdom within. Withdraw to see clearly.", prompt: "What truth am I seeking? What would silence reveal?" },
+            { day: 11, code: "m10", title: "Wheel of Fortune", meaning: "Cycles, fate, change, luck, ups and downs", guidance: "Everything changes. Trust the cycles. What goes up must come down and vice versa.", prompt: "What cycle am I in? How can I ride this wheel with grace?" },
+            { day: 12, code: "m11", title: "Justice", meaning: "Fairness, truth, cause and effect, accountability", guidance: "Seek truth and fairness. Take responsibility. What you put out, you receive back.", prompt: "Where do I need to restore balance? What truth am I avoiding?" },
+            { day: 13, code: "m12", title: "The Hanged Man", meaning: "Surrender, letting go, new perspective, suspension", guidance: "Sometimes you need to let go to move forward. Change your perspective.", prompt: "What would I see if I looked at my situation upside down?" },
+            { day: 14, code: "m13", title: "Death", meaning: "Endings, transformation, release, rebirth", guidance: "Something is complete. Allow it to end so something new can begin.", prompt: "What in my life is asking to die? What am I ready to release?" },
+            { day: 15, code: "m14", title: "Temperance", meaning: "Balance, moderation, patience, alchemy, middle path", guidance: "Find the middle way. Blend opposing forces. Practice patience.", prompt: "Where am I being too extreme? How can I integrate different parts?" },
+            { day: 16, code: "m15", title: "The Devil", meaning: "Bondage, materialism, addiction, shadow, restriction", guidance: "Notice where you're trapped by your own choices. You have the key.", prompt: "What addiction or pattern has a hold on me? What would freedom look like?" },
+            { day: 17, code: "m16", title: "The Tower", meaning: "Sudden change, upheaval, revelation, liberation", guidance: "Sometimes structures need to fall for truth to emerge. Welcome the breakthrough.", prompt: "What false structure is crumbling? What truth is being revealed?" },
+            { day: 18, code: "m17", title: "The Star", meaning: "Hope, inspiration, healing, renewal, divine guidance", guidance: "Have hope. After the storm comes the star. You are healing. Keep faith.", prompt: "What am I hoping for? How can I be a light for myself?" },
+            { day: 19, code: "m18", title: "The Moon", meaning: "Illusion, intuition, subconscious, fear, dreams", guidance: "Not everything is as it seems. Trust your intuition, but verify.", prompt: "What fear is distorting my perception? What is my subconscious saying?" },
+            { day: 20, code: "m19", title: "The Sun", meaning: "Joy, success, vitality, clarity, childlike wonder", guidance: "Shine! Choose joy. Everything is illuminated. Success is yours. Play.", prompt: "What brings me pure, uncomplicated joy? How can I play today?" },
+            { day: 21, code: "m20", title: "Judgement", meaning: "Awakening, reckoning, rebirth, calling, absolution", guidance: "You are being called to a higher version of yourself. Answer the call.", prompt: "What am I being called toward? What do I need to forgive in myself?" },
+            { day: 22, code: "m21", title: "The World", meaning: "Completion, integration, accomplishment, wholeness", guidance: "You've come full circle. Celebrate how far you've come. You are whole.", prompt: "What have I accomplished that I haven't celebrated?" },
+            
+            // Wands (Fire) - 23-36
+            { day: 23, code: "w01", title: "Ace of Wands", meaning: "New inspiration, creative spark, passion, opportunity", guidance: "A creative opportunity is presenting itself. Say yes to inspiration.", prompt: "What creative impulse wants to be born?" },
+            { day: 24, code: "w02", title: "Two of Wands", meaning: "Planning, future vision, decision-making, expansion", guidance: "Look to the horizon. Make plans. Choose between safe or expansive.", prompt: "Do I play it safe or take a risk?" },
+            { day: 25, code: "w03", title: "Three of Wands", meaning: "Expansion, foresight, waiting for results, progress", guidance: "You've planted seeds; now watch them grow. Your ship is coming in.", prompt: "What have I set in motion that I'm waiting to see results from?" },
+            { day: 26, code: "w04", title: "Four of Wands", meaning: "Celebration, harmony, homecoming, milestone", guidance: "Celebrate! You've reached a milestone. Gather with loved ones.", prompt: "What do I have to celebrate right now?" },
+            { day: 27, code: "w05", title: "Five of Wands", meaning: "Conflict, competition, tension, struggle", guidance: "Not all conflict is bad. Sometimes it's creative tension. Navigate with awareness.", prompt: "Where am I experiencing conflict? Is it productive or destructive?" },
+            { day: 28, code: "w06", title: "Six of Wands", meaning: "Victory, recognition, success, achievement", guidance: "You've won! Accept recognition graciously. Take a victory lap.", prompt: "What success am I ready to own and celebrate?" },
+            { day: 29, code: "w07", title: "Seven of Wands", meaning: "Defense, standing ground, perseverance, challenge", guidance: "Stand firm in your beliefs. Defend your position. Don't back down.", prompt: "What am I defending? Is it worth the fight?" },
+            { day: 30, code: "w08", title: "Eight of Wands", meaning: "Swift action, movement, communication, momentum", guidance: "Things are moving quickly! Go with the flow. Energy is high.", prompt: "What's gaining momentum in my life? Am I ready for fast movement?" },
+            { day: 31, code: "w09", title: "Nine of Wands", meaning: "Resilience, persistence, boundaries, last stand", guidance: "You're tired but not done. Set firm boundaries. Protect yourself.", prompt: "Where am I depleted but still standing? What boundaries do I need?" },
+            { day: 32, code: "w10", title: "Ten of Wands", meaning: "Burden, responsibility, overwhelm, completion approaching", guidance: "You're carrying too much. What can you delegate? The finish line is near.", prompt: "What burden am I carrying that isn't mine to carry?" },
+            { day: 33, code: "w11", title: "Page of Wands", meaning: "Enthusiasm, exploration, adventure, discovery", guidance: "Be curious! Explore without attachment. Bring playful energy.", prompt: "What adventure is calling me? Where can I be more playful?" },
+            { day: 34, code: "w12", title: "Knight of Wands", meaning: "Passion, impulsiveness, action, confidence", guidance: "Take bold action! Follow your passion. Charge forward with confidence.", prompt: "What am I passionate about? How can I act on it today?" },
+            { day: 35, code: "w13", title: "Queen of Wands", meaning: "Confidence, charisma, independence, warmth", guidance: "Step into your power. Lead with warmth. Be magnetic. Own your gifts.", prompt: "Where can I be more confident? How can I share my warmth?" },
+            { day: 36, code: "w14", title: "King of Wands", meaning: "Visionary leadership, entrepreneurship, inspiration", guidance: "Lead with vision and boldness. Inspire others. Take charge.", prompt: "What vision am I leading toward? How can I inspire others?" },
+            
+            // Cups (Water) - 37-50
+            { day: 37, code: "c01", title: "Ace of Cups", meaning: "New love, emotional beginning, intuition, spiritual gift", guidance: "Your cup is overflowing! Open your heart. Receive love and joy.", prompt: "What new emotional beginning is available to me?" },
+            { day: 38, code: "c02", title: "Two of Cups", meaning: "Partnership, union, connection, mutual respect", guidance: "Connection is highlighted. Form a partnership. Balance give and take.", prompt: "What relationship needs attention? How can I create more balance?" },
+            { day: 39, code: "c03", title: "Three of Cups", meaning: "Celebration, friendship, community, support", guidance: "Gather with friends! Celebrate connections. Community supports you.", prompt: "Who are my people? When did I last celebrate with my community?" },
+            { day: 40, code: "c04", title: "Four of Cups", meaning: "Contemplation, apathy, reevaluation, meditation", guidance: "You might be missing an opportunity. Look up. Or maybe you need this contemplation.", prompt: "What am I ignoring? What gift is being offered that I don't see?" },
+            { day: 41, code: "c05", title: "Five of Cups", meaning: "Loss, grief, disappointment, focusing on negative", guidance: "Yes, something is lost. But look: cups still stand. Honor grief, but see what remains.", prompt: "What am I grieving? What do I still have that I'm overlooking?" },
+            { day: 42, code: "c06", title: "Six of Cups", meaning: "Nostalgia, childhood, innocence, happy memories", guidance: "Look to the past with sweetness. Connect with your inner child.", prompt: "What happy memory wants to be remembered? How can I reconnect with childlike joy?" },
+            { day: 43, code: "c07", title: "Seven of Cups", meaning: "Choices, illusion, fantasy, wishful thinking", guidance: "So many options! But are they real or fantasy? Ground your dreams. Choose wisely.", prompt: "Which of my options are real vs fantasy? What do I truly want?" },
+            { day: 44, code: "c08", title: "Eight of Cups", meaning: "Walking away, seeking deeper meaning, spiritual journey", guidance: "Something no longer fulfills you. It's okay to walk away. Seek deeper meaning.", prompt: "What am I outgrowing? What deeper truth am I seeking?" },
+            { day: 45, code: "c09", title: "Nine of Cups", meaning: "Wish fulfillment, satisfaction, contentment, abundance", guidance: "Your wish is granted! Feel satisfied. You have emotional abundance. Enjoy.", prompt: "What wish has been fulfilled? How can I appreciate what I have?" },
+            { day: 46, code: "c10", title: "Ten of Cups", meaning: "Emotional fulfillment, family, harmony, lasting happiness", guidance: "This is the happy ending. Family brings joy. Harmony reigns. Love wins.", prompt: "What does true happiness look like for me? Who is my family?" },
+            { day: 47, code: "c11", title: "Page of Cups", meaning: "Creative opportunity, intuition, curiosity, gentle emotion", guidance: "A message from your heart arrives. Be open to creative inspiration.", prompt: "What is my heart telling me? What creative impulse wants attention?" },
+            { day: 48, code: "c12", title: "Knight of Cups", meaning: "Romance, charm, following heart, idealism", guidance: "Follow your heart! Be romantic. Pursue what moves you emotionally.", prompt: "What is my heart calling me toward? How can I be more romantic?" },
+            { day: 49, code: "c13", title: "Queen of Cups", meaning: "Emotional maturity, intuition, compassion, psychic ability", guidance: "Lead with compassion. Trust your intuition deeply. Care for yourself too.", prompt: "How can I nurture myself and others? What is my intuition saying?" },
+            { day: 50, code: "c14", title: "King of Cups", meaning: "Emotional control, diplomacy, calm amidst chaos, maturity", guidance: "Master your emotions without suppressing them. Be the calm in the storm.", prompt: "How can I have emotional intelligence in a challenging situation?" },
+            
+            // Swords (Air) - 51-64
+            { day: 51, code: "s01", title: "Ace of Swords", meaning: "Mental clarity, breakthrough, truth, cutting through confusion", guidance: "A breakthrough is here! Mental clarity arrives. Cut through confusion.", prompt: "What truth is now clear to me? What mental fog is lifting?" },
+            { day: 52, code: "s02", title: "Two of Swords", meaning: "Difficult decision, avoidance, stalemate, blocked emotions", guidance: "You're avoiding a choice. Remove the blindfold. Face the decision.", prompt: "What decision am I avoiding? What would I see if I looked honestly?" },
+            { day: 53, code: "s03", title: "Three of Swords", meaning: "Heartbreak, grief, pain, emotional wound", guidance: "Heartbreak is real. Allow yourself to feel the pain. Healing will come.", prompt: "What heartbreak needs to be acknowledged? How can I be gentle with my pain?" },
+            { day: 54, code: "s04", title: "Four of Swords", meaning: "Rest, recuperation, contemplation, pause", guidance: "Rest is required. Recuperate. Meditate. It's not giving up; it's strategic rest.", prompt: "Where do I need rest? How can I give myself a mental break?" },
+            { day: 55, code: "s05", title: "Five of Swords", meaning: "Conflict, defeat, winning at all costs, ego", guidance: "Not all victories are worth the cost. Choose your battles. Let go of ego.", prompt: "What battle am I fighting that's not worth winning? Where is my ego in charge?" },
+            { day: 56, code: "s06", title: "Six of Swords", meaning: "Transition, moving on, leaving behind, better times ahead", guidance: "You're in transition. Moving toward calmer waters. Leave the storm behind.", prompt: "What am I transitioning away from? What calmer shore am I moving toward?" },
+            { day: 57, code: "s07", title: "Seven of Swords", meaning: "Deception, strategy, getting away with something, cleverness", guidance: "Someone may be deceptive (including you). Use strategy wisely. Are you taking shortcuts?", prompt: "Where am I being dishonest with myself or others? What strategy do I need?" },
+            { day: 58, code: "s08", title: "Eight of Swords", meaning: "Feeling trapped, limiting beliefs, victim mentality, mental prison", guidance: "You feel trapped but you're not. The blindfold is yours to remove. Your prison is mental.", prompt: "What limiting belief is holding me captive? What if I removed the blindfold?" },
+            { day: 59, code: "s09", title: "Nine of Swords", meaning: "Anxiety, worry, nightmares, mental anguish", guidance: "Your mind is creating worst-case scenarios. Most fears won't happen. Breathe. Ground yourself.", prompt: "What am I anxious about? Which of my fears are real vs imagined?" },
+            { day: 60, code: "s10", title: "Ten of Swords", meaning: "Rock bottom, endings, betrayal, painful conclusion", guidance: "It can't get worse than this. You've hit bottom. But look: the sun is rising. Rebirth is next.", prompt: "What has completely ended? What betrayal do I need to process?" },
+            { day: 61, code: "s11", title: "Page of Swords", meaning: "Curiosity, new ideas, communication, vigilance", guidance: "Stay curious. Question everything. A new idea is forming. Speak your truth.", prompt: "What am I curious about? What truth wants to be spoken?" },
+            { day: 62, code: "s12", title: "Knight of Swords", meaning: "Fast action, intellect, directness, impatience", guidance: "Move swiftly toward your truth. Be direct. But watch for impatience.", prompt: "What action does my truth require? Am I being too hasty?" },
+            { day: 63, code: "s13", title: "Queen of Swords", meaning: "Clear communication, independence, objectivity, boundaries", guidance: "Think clearly. Communicate directly. Set firm boundaries. Don't let emotions cloud judgment.", prompt: "Where do I need clearer boundaries? How can I think more objectively?" },
+            { day: 64, code: "s14", title: "King of Swords", meaning: "Intellectual power, authority, truth, ethical standards", guidance: "Use your mind wisely. Lead with logic and ethics. Make fair judgments.", prompt: "What situation requires my intellectual leadership? Am I being fair?" },
+            
+            // Pentacles (Earth) - 65-78
+            { day: 65, code: "p01", title: "Ace of Pentacles", meaning: "New financial opportunity, manifestation, prosperity, material gift", guidance: "A tangible opportunity arrives! Plant seeds for long-term abundance.", prompt: "What opportunity is presenting itself? How can I ground my dreams in reality?" },
+            { day: 66, code: "p02", title: "Two of Pentacles", meaning: "Balance, juggling, adaptability, priorities", guidance: "You're juggling multiple things. Stay flexible. Find balance. Prioritize.", prompt: "What am I trying to balance? What needs more (or less) attention?" },
+            { day: 67, code: "p03", title: "Three of Pentacles", meaning: "Teamwork, collaboration, skill, quality work", guidance: "Collaborate! Your skills combined with others create excellence. Quality matters.", prompt: "Who can I collaborate with? Where can I improve my skills?" },
+            { day: 68, code: "p04", title: "Four of Pentacles", meaning: "Control, security, saving, possessiveness", guidance: "You're holding on tightly to security. Is it healthy saving or fearful hoarding?", prompt: "What am I afraid to lose? Where is my fear of scarcity controlling me?" },
+            { day: 69, code: "p05", title: "Five of Pentacles", meaning: "Financial loss, hardship, isolation, asking for help", guidance: "You may feel left out in the cold. But look: help is available. Reach out.", prompt: "Where do I feel lacking? What help am I too proud to ask for?" },
+            { day: 70, code: "p06", title: "Six of Pentacles", meaning: "Generosity, giving and receiving, charity, balance", guidance: "Give what you can. Receive graciously. Balance the scales. Generosity flows both ways.", prompt: "Where can I be more generous? Can I receive help graciously?" },
+            { day: 71, code: "p07", title: "Seven of Pentacles", meaning: "Patience, long-term view, assessment, waiting", guidance: "Assess your progress. You've worked hard; now wait. Harvest time is coming. Trust the timeline.", prompt: "What have I invested in that needs more time? Am I being patient?" },
+            { day: 72, code: "p08", title: "Eight of Pentacles", meaning: "Skill development, dedication, craftsmanship, mastery", guidance: "Put your head down and work. Focus on mastering your craft. Dedication pays off.", prompt: "What skill am I developing? Where do I need more focus?" },
+            { day: 73, code: "p09", title: "Nine of Pentacles", meaning: "Independence, luxury, self-sufficiency, enjoying success", guidance: "You've created abundance through your own efforts! Enjoy it. Be proud. You are self-sufficient.", prompt: "What have I created on my own? How can I enjoy my success more?" },
+            { day: 74, code: "p10", title: "Ten of Pentacles", meaning: "Legacy, inheritance, family wealth, long-term success", guidance: "This is lasting abundance. Family and legacy matter. Think long-term. Security is established.", prompt: "What legacy am I creating? How do I define true wealth?" },
+            { day: 75, code: "p11", title: "Page of Pentacles", meaning: "New financial opportunity, student, practical plans", guidance: "A practical opportunity appears. Be a student. Learn new skills. Start manifesting your goals.", prompt: "What do I want to learn? What practical step can I take?" },
+            { day: 76, code: "p12", title: "Knight of Pentacles", meaning: "Hard work, reliability, routine, methodical progress", guidance: "Be the steady workhorse. Progress slowly but surely. Reliability wins. Do the work.", prompt: "Where do I need more discipline? What work requires my steady attention?" },
+            { day: 77, code: "p13", title: "Queen of Pentacles", meaning: "Nurturing, practical care, abundance, resourcefulness", guidance: "Nurture your resources. Be practical with your care. Create abundance for yourself and others.", prompt: "How can I be more resourceful? Where can I nurture what I have?" },
+            { day: 78, code: "p14", title: "King of Pentacles", meaning: "Financial success, leadership, abundance, provider", guidance: "You are a provider and leader. Create financial security. Lead with abundance mentality. You've mastered the material.", prompt: "What does success look like for me? How can I be a better steward?" }
+        ];
+
+        // Base URL for tarot card images
+        const imageBaseUrl = 'https://raw.githubusercontent.com/starandcardstudio/tarotimagesnobanner/main/';
+
+        // Render cards with actual images
+        document.getElementById('tarotCards').innerHTML = tarotCards.map(card => `
+            <div class="tarot-card">
+                <img src="${imageBaseUrl}${card.code}.png" alt="${card.title}" class="card-image" 
+                     onerror="this.style.display='none'">
+                <h3>${card.title}</h3>
+                <div class="day-label">Day ${card.day} of 78-Day Cycle</div>
+                <div class="meaning"><strong>Meaning:</strong> ${card.meaning}</div>
+                <div class="guidance"><strong>Daily Guidance:</strong> ${card.guidance}</div>
+                <div class="prompt">💭 ${card.prompt}</div>
+            </div>
+        `).join('');
+    </script>
+</body>
+</html>
